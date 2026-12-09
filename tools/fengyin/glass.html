@@ -22688,12 +22688,13 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
 
   <section class="fy-sec">
     <h2>样子</h2>
-    <div class="fy-cats" id="fyCats" role="group" aria-label="效果分类"></div>
-    <div class="fy-fx" id="fyFx"></div>
+    
     <div class="fy-row" id="fyFxMore">
       <button class="fy-btn" type="button" id="fyShuffle"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></svg>换个配色</button>
       <button class="fy-btn" type="button" id="fyMatch"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M224,67.3a35.79,35.79,0,0,0-11.26-25.66c-14-13.28-36.72-12.78-50.62,1.13L142.8,62.2a24,24,0,0,0-33.14.77l-9,9a16,16,0,0,0,0,22.64l2,2.06-51,51a39.75,39.75,0,0,0-10.53,38l-8,18.41A13.68,13.68,0,0,0,36,219.3a15.92,15.92,0,0,0,17.71,3.35L71.23,215a39.89,39.89,0,0,0,37.06-10.75l51-51,2.06,2.06a16,16,0,0,0,22.62,0l9-9a24,24,0,0,0,.74-33.18l19.75-19.87A35.75,35.75,0,0,0,224,67.3ZM97,193a24,24,0,0,1-24,6,8,8,0,0,0-5.55.31l-18.1,7.91L57,189.41a8,8,0,0,0,.25-5.75A23.88,23.88,0,0,1,63,159l51-51,33.94,34ZM202.13,82l-25.37,25.52a8,8,0,0,0,0,11.3l4.89,4.89a8,8,0,0,1,0,11.32l-9,9L112,83.26l9-9a8,8,0,0,1,11.31,0l4.89,4.89a8,8,0,0,0,11.33,0l24.94-25.09c7.81-7.82,20.5-8.18,28.29-.81a20,20,0,0,1,.39,28.7Z"/></svg>跟图片配色</button>
     </div>
+    <div class="fy-cats" id="fyCats" role="group" aria-label="效果分类"></div>
+    <div class="fy-fx" id="fyFx"></div>
   </section>
 
   <div class="fy-foot">引擎来自「水印效果工作室」，MIT 开源<br /><button type="button" id="fyOffline">存一份离线用的</button> · <button type="button" id="fyAbout">原作者的说明</button></div>
@@ -23821,9 +23822,8 @@ react/cjs/react-jsx-runtime.production.js:
     });
     var sh = liveShuffle();
     var match = $("btnExtractBgSix");
-    $("fyShuffle").style.display = sh && !plain ? "" : "none";
-    $("fyMatch").style.display = match && shownInPanel(match) && !plain && state.bgImg ? "" : "none";
-    $("fyFxMore").style.display = ($("fyShuffle").style.display === "none" && $("fyMatch").style.display === "none") ? "none" : "";
+    $("fyShuffle").disabled = !(sh && !plain);
+    $("fyMatch").disabled = !(match && shownInPanel(match) && !plain && state.bgImg);
   }
 
   var refreshT = 0;
