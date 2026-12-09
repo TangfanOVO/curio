@@ -86,7 +86,10 @@ a{color:inherit}
       d: [['依赖', '没有'], ['挂法', '枫枝 / 秋千'], ['协议', 'MIT；螃蟹的身子来自 clawd-tank（MIT）']] },
     { id: 'crumple', tab: '纸团换页', k: 'component', path: 'components/paper-crumple', page: 'demo.html',
       p: '点「揉成纸团」，这一页聊天连着上面的字一起起皱、卷进去，揉成一团。抓住它甩出去，撞墙、落地弹两下、贴地滚，停稳了淡掉；之后聊天区空着，点一下能看上一轮。',
-      d: [['依赖', 'html-to-image（MIT，从 CDN 现加载）'], ['画法', 'WebGL，没有 three.js'], ['协议', 'MIT']] }
+      d: [['依赖', 'html-to-image（MIT，从 CDN 现加载）'], ['画法', 'WebGL，没有 three.js'], ['协议', 'MIT']] },
+    { id: 'fengyin', tab: '枫印', k: 'tool', path: 'tools/fengyin', page: 'glass.html',
+      p: '打水印的网页，图片只在自己的浏览器里处理。原作是 anzhe7228 的「水印效果工作室」，我们只按自己的审美和设计公式改了样子，其他各种权利属于原作者。这里放的是玻璃版，文件夹里还有一份普通版。',
+      d: [['原作', '水印效果工作室（anzhe7228，MIT）'], ['我们改的', '配色、排版、简单面板'], ['协议', '各种权利属于原作者；见文件夹里的 CREDITS.md']] }
   ];
   var tabs = document.querySelector('.tabs'), view = document.getElementById('view');
   var cur = null;
