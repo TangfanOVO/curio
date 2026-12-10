@@ -4358,6 +4358,11 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
         <label for="fyOpacity">浓淡<output></output></label>
         <input type="range" id="fyOpacity" min="0" max="100" />
       </div>
+      
+      <div class="fy-field">
+        <label for="fyBlend">混合模式</label>
+        <select id="fyBlend"></select>
+      </div>
     </div>
   </section>
 
@@ -4596,6 +4601,9 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
   rememberOn(fyOpacity, "透明度");
   fyGap.oninput = function () { feed("rngTileGapX", fyGap.value); feed("rngTileGapY", fyGap.value); paintOut(fyGap, ""); };
   fyOpacity.oninput = function () { feed("rngLayerOpacity", fyOpacity.value); paintOut(fyOpacity, "%"); };
+  var fyBlend = $("fyBlend");
+  fyBlend.innerHTML = $("selLayerBlend").innerHTML;
+  fyBlend.onchange = function () { remember("混合模式"); feed("selLayerBlend", fyBlend.value, ["change"]); };
 
   function paintOut(range, unit) {
     var o = range.parentNode.querySelector("output");
@@ -4776,6 +4784,7 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
       copyRange(fyStretchY, "rngLayerScaleY", "%");
       copyRange(fyGap, "rngTileGapX", "");
       copyRange(fyOpacity, "rngLayerOpacity", "%");
+      fyBlend.value = l.blendMode || "source-over";
     }
 
     catsEl.querySelectorAll("[data-i]").forEach(function (b) {
@@ -4813,7 +4822,7 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
   if (vp) vp.addEventListener("pointerup", refreshSoon);
 
   
-  var SNAP_KEYS = ["opacity", "layoutMode", "tileGapX", "tileGapY", "scale", "scaleX", "scaleY", "x", "y", "rotation",
+  var SNAP_KEYS = ["opacity", "blendMode", "layoutMode", "tileGapX", "tileGapY", "scale", "scaleX", "scaleY", "x", "y", "rotation",
     "flipX", "flipY", "qiasi", "visible", "text", "fontFamily", "fontSize", "vertical", "textFrame",
     "source", "maskCanvas", "srcW", "srcH", "baseScale"];
   function snapshot(label) {
