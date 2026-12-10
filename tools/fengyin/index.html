@@ -1889,6 +1889,9 @@ input[type="range"] { accent-color: var(--fy-fill, var(--fy-maple)); }
   #fy-loading .fy-loading-bar::after { animation: none; width: 100%; opacity: .45; }
 }
 
+
+html { touch-action: manipulation; }
+
   </style>
 
 </head>
@@ -4286,6 +4289,13 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
         <button class="fy-tab" type="button" data-bg="transparent">透明</button>
       </div>
     </div>
+    <div class="fy-field" id="fyCanvasBox">
+      <span class="fy-lab" id="fyCanvasLab">画布</span>
+      <div class="fy-seg" id="fyCanvas">
+        <button class="fy-tab" type="button" data-cv="2k">2K</button>
+        <button class="fy-tab" type="button" data-cv="orig">原图大小</button>
+      </div>
+    </div>
     <div class="fy-field" id="fyBlurBox">
       <label for="fyBlur">虚化程度<output id="fyBlurVal"></output></label>
       <input type="range" id="fyBlur" />
@@ -4298,6 +4308,7 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
     <div class="fy-row">
       <button class="fy-btn" type="button" id="fyAddText"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></svg>加字</button>
       <button class="fy-btn" type="button" id="fyAddImg"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></svg>加图</button>
+      <button class="fy-btn" type="button" id="fyDup" title="复制一份选中的水印：一份铺满用全屏效果，一份单独摆用框效果"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>复制</button>
       <button class="fy-btn" type="button" id="fyDel"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg><span>删掉</span></button>
     </div>
     <div id="fyLayerBox" class="fy-sec-inner">
@@ -4449,6 +4460,50 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
   };
   var fyBlur = $("fyBlur");
   rememberOn(fyBlur, "虚化程度");
+
+  var cvPref = "2k";
+  try { if (localStorage.getItem("fy.canvas") === "orig") cvPref = "orig"; } catch (e) {}
+  function canvasFor(mode) {
+    var img = state.bgImg; if (!img) return null;
+    var w = img._origW || img.naturalWidth || img.width, h = img._origH || img.naturalHeight || img.height;
+    if (!w || !h) return null;
+    var long = Math.max(w, h), phone = (typeof isIOS !== "undefined" && isIOS) || (typeof isMobileDevice !== "undefined" && isMobileDevice);
+    var k = mode === "orig" ? Math.min(1, (phone ? 4096 : 6000) / long) : Math.max(2000, Math.min(2400, long)) / long;
+    return { w: Math.max(100, Math.min(6000, Math.round(w * k))), h: Math.max(100, Math.min(6000, Math.round(h * k))) };
+  }
+  function applyCanvas(mode) {
+    var s = canvasFor(mode), iw = $("inpCanvasW"), ih = $("inpCanvasH");
+    if (!s || !iw || !ih || (s.w === state.width && s.h === state.height)) return;
+    var k = Math.sqrt(s.w * s.h / (state.width * state.height));
+    var eff = state.layers.map(function (l) { return (l.baseScale || 1) * l.scale; });
+    iw.value = s.w; ih.value = s.h;
+    safe(function () { applyCanvasSize(true, false); });
+    state.layers.forEach(function (l, i) {
+      if (l.type === "folder" || !l.baseScale || !isFinite(eff[i])) return;
+      l.scale = eff[i] * k / l.baseScale;
+      if (typeof l.tileGapX === "number") l.tileGapX = Math.round(l.tileGapX * k);
+      if (typeof l.tileGapY === "number") l.tileGapY = Math.round(l.tileGapY * k);
+    });
+    safe(function () { scheduleRender(0); setTimeout(fitViewport, 60); });
+    safe(function () { markUserEdited(); });
+    refreshSoon();
+  }
+  $("fyCanvas").onclick = function (e) {
+    var b = e.target.closest("[data-cv]"); if (!b) return;
+    var to = canvasFor(b.dataset.cv);
+    if (to && (to.w !== state.width || to.h !== state.height)) remember("画布");
+    cvPref = b.dataset.cv;
+    try { localStorage.setItem("fy.canvas", cvPref); } catch (e2) {}
+    safe(function () { state.userLockedCanvasSize = false; });
+    applyCanvas(cvPref);
+  };
+  var bgBeforePick;
+  $("fileBg").addEventListener("change", function () { bgBeforePick = state.bgImg; });
+  function followNewPhoto() {
+    if (bgBeforePick === undefined || state.bgImg === bgBeforePick) return;
+    bgBeforePick = undefined;
+    if (cvPref === "orig" && !state.userLockedCanvasSize) applyCanvas("orig");
+  }
   fyBlur.oninput = function () { feed("rngBgBlur", fyBlur.value); paintOut(fyBlur, "px"); };
   fyBlur.onchange = function () { feed("rngBgBlur", fyBlur.value, ["change"]); };
 
@@ -4474,6 +4529,14 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
     }, 80);
   };
   $("fyAddImg").onclick = function () { remember("加图"); press("btnAddWatermark"); };
+  var fyDup = $("fyDup");
+  fyDup.onclick = function () {
+    var l = safe(function () { return getSelectedLayer(); });
+    if (!l || l.type === "folder") return;
+    remember("复制");
+    press("btnLayerDup");
+    refreshSoon();
+  };
 
   var delArm = 0;
   var fyDel = $("fyDel");
@@ -4550,6 +4613,7 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
   
   var CATS = [
     ["常用", function (ef) { return ef.cat !== "全屏" && ef.cat !== "折光GPU"; }],
+    ["全屏", function (ef) { return ef.cat === "全屏"; }],
     ["日漫", function (ef, s) { return s === "日漫"; }],
     ["古风", function (ef, s) { return s === "古风" || s === "古风/稿风"; }],
     ["稿风", function (ef, s) { return s === "稿风" || s === "古风/稿风"; }],
@@ -4559,11 +4623,14 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
       var p = (typeof FILTER_PRESET_MAP !== "undefined") && FILTER_PRESET_MAP[ef.id];
       return Boolean(p && ef.cat !== "全屏" && !(p.traits && p.traits.isAcrylic));
     }],
-    ["整张", function (ef) { return ef.cat === "全屏"; }],
     ["折光", function (ef) { return ef.cat === "折光GPU"; }]
   ];
+  var OLD_CATS = ["常用", "日漫", "古风", "稿风", "百搭", "填色", "全屏", "折光"];
   var catIdx = 0;
-  try { catIdx = Math.max(0, Math.min(CATS.length - 1, Number(localStorage.getItem("fy.cat")) || 0)); } catch (e) {}
+  try {
+    var savedCat = localStorage.getItem("fy.catName") || OLD_CATS[Number(localStorage.getItem("fy.cat")) || 0];
+    catIdx = Math.max(0, CATS.findIndex(function (c) { return c[0] === savedCat; }));
+  } catch (e) {}
   var catsEl = $("fyCats");
   catsEl.innerHTML = CATS.map(function (c, i) {
     return '<button class="fy-tab" type="button" data-i="' + i + '">' + c[0] + "</button>";
@@ -4571,7 +4638,7 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
   catsEl.onclick = function (e) {
     var b = e.target.closest("[data-i]"); if (!b) return;
     catIdx = Number(b.dataset.i);
-    try { localStorage.setItem("fy.cat", String(catIdx)); } catch (e2) {}
+    try { localStorage.setItem("fy.catName", CATS[catIdx][0]); } catch (e2) {}
     builtCat = -1;
     refresh();
   };
@@ -4669,12 +4736,19 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
     });
     $("fyBlurBox").style.display = state.bgMode === "blurred" ? "" : "none";
     copyRange(fyBlur, "rngBgBlur", "px");
+    safe(followNewPhoto);
+    $("fyCanvasBox").style.display = state.bgImg ? "" : "none";
+    $("fyCanvasLab").textContent = "画布 · " + state.width + " × " + state.height;
+    document.querySelectorAll("#fyCanvas [data-cv]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.cv === cvPref));
+    });
 
     safe(paintLayers);
     var l = safe(function () { return getSelectedLayer(); });
     var isLayer = !!(l && l.type !== "folder");
     $("fyLayerBox").style.display = isLayer ? "" : "none";
     fyDel.disabled = !isLayer;
+    fyDup.disabled = !isLayer;
     var tb = $("fyTextBox");
     if (isLayer && l.type === "text") {
       tb.style.display = "";
@@ -4747,11 +4821,12 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
       type: "fy", label: label || "",
       layers: state.layers.slice(),
       props: state.layers.map(function (l) { var o = {}; SNAP_KEYS.forEach(function (k) { o[k] = l[k]; }); return o; }),
-      bgMode: state.bgMode, bgBlurR: state.bgBlurR, bgLayerPos: state.bgLayerPos, selectedLayerId: state.selectedLayerId
+      bgMode: state.bgMode, bgBlurR: state.bgBlurR, bgLayerPos: state.bgLayerPos, selectedLayerId: state.selectedLayerId,
+      cw: state.width, ch: state.height, cv: cvPref
     };
   }
   function sameSnap(a, b) {
-    if (a.layers.length !== b.layers.length || a.bgMode !== b.bgMode || a.bgBlurR !== b.bgBlurR || a.bgLayerPos !== b.bgLayerPos) return false;
+    if (a.layers.length !== b.layers.length || a.cw !== b.cw || a.ch !== b.ch || a.bgMode !== b.bgMode || a.bgBlurR !== b.bgBlurR || a.bgLayerPos !== b.bgLayerPos) return false;
     for (var i = 0; i < a.layers.length; i++) {
       if (a.layers[i] !== b.layers[i]) return false;
       for (var j = 0; j < SNAP_KEYS.length; j++) if (a.props[i][SNAP_KEYS[j]] !== b.props[i][SNAP_KEYS[j]]) return false;
@@ -4772,6 +4847,16 @@ if(r<.001){gl_FragColor=texture2D(source,uv);return;}vec4 sum=vec4(0);float tota
     el.addEventListener("keydown", function () { remember(label); });
   }
   function putBack(s) {
+    if (s.cw && (state.width !== s.cw || state.height !== s.ch)) {
+      state.width = s.cw; state.height = s.ch;
+      var iw = $("inpCanvasW"), ih = $("inpCanvasH");
+      if (iw) iw.value = s.cw;
+      if (ih) ih.value = s.ch;
+      safe(function () { curCanvasSizeBadgeEl.textContent = "当前 " + s.cw + " × " + s.ch; });
+      safe(function () { state.disabledCavities.clear(); });
+      safe(function () { setTimeout(fitViewport, 60); });
+      if (s.cv) { cvPref = s.cv; try { localStorage.setItem("fy.canvas", cvPref); } catch (e) {} }
+    }
     state.layers = s.layers.slice();
     s.layers.forEach(function (l, i) {
       SNAP_KEYS.forEach(function (k) {
